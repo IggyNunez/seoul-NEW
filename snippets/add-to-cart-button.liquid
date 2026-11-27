@@ -57,7 +57,14 @@
           </span>
           {%- if can_add_to_cart and product.selected_or_first_available_variant.price -%}
             <span class="add-to-cart-price" ref="addToCartPrice">
-              <span class="atc-sep" aria-hidden="true">&middot;</span><span class="atc-price-num">{{ product.selected_or_first_available_variant.price | money_without_trailing_zeros }}</span>
+              <span class="atc-sep" aria-hidden="true">&middot;</span>{%- liquid
+                # Black Friday 2026-11-27: match the Medicube sale price shown by snippets/price.liquid. Delete after the sale.
+                assign atc_price = product.selected_or_first_available_variant.price
+                assign bf_today = 'now' | date: '%Y-%m-%d'
+                if bf_today == '2026-11-27' and product.handle contains 'medicube' and product.selected_or_first_available_variant.compare_at_price == blank
+                  assign atc_price = atc_price | times: 0.85 | round
+                endif
+              -%}<span class="atc-price-num">{{ atc_price | money_without_trailing_zeros }}</span>
             </span>
           {%- endif -%}
         </span>

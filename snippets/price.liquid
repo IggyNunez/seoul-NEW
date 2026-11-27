@@ -19,6 +19,16 @@
     assign show_compare_price = true
   endif
 
+  # Black Friday 2026-11-27: the automatic 15% Medicube discount only shows in the cart, so mirror it here. Self-expires; delete after the sale.
+  assign bf_sale = false
+  assign bf_today = 'now' | date: '%Y-%m-%d'
+  if bf_today == '2026-11-27' and show_compare_price == false and product_resource.handle contains 'medicube'
+    assign bf_sale = true
+    assign show_compare_price = true
+    assign compare_at_price = price
+    assign price = price | times: 0.85 | round
+  endif
+
   if product_resource == blank
     assign price = 1999
   endif
@@ -109,7 +119,9 @@
         <span class="compare-at-price">{{- compare_at_price -}}</span>
       </span>
       {%- assign savings_raw = selected_variant.compare_at_price | minus: selected_variant.price -%}
-      {%- if savings_raw > 0 -%}
+      {%- if bf_sale -%}
+        <span class="price-save-badge">15% off in cart</span>
+      {%- elsif savings_raw > 0 -%}
         <span class="price-save-badge">Save {% render 'casa-money', amount: savings_raw %}</span>
       {%- endif -%}
     {% endif %}
