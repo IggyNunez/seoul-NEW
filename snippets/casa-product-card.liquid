@@ -673,28 +673,14 @@
       {%- endif -%}
 
       {%- if _show_price -%}
-        {%- liquid
-          # Black Friday sale, through Monday 2026-11-30: mirror the automatic 15% Medicube cart discount on cards. Self-expires; delete after the sale.
-          assign bf_sale = false
-          assign bf_today = 'now' | date: '%Y%m%d' | plus: 0
-          if bf_today <= 20261130 and product.handle contains 'medicube' and product.compare_at_price == blank
-            assign bf_sale = true
-          endif
-        -%}
         <div class="casa-product-card__price">
           <span class="casa-product-card__price-current">
-            {%- if bf_sale -%}
-              {{ product.price | times: 0.85 | round | money_with_currency }}
-            {%- elsif product.price_varies -%}
+            {%- if product.price_varies -%}
               From {{ product.price_min | money_with_currency }}
             {%- else -%}
               {{ product.price | money_with_currency }}
             {%- endif -%}
           </span>
-          {%- if bf_sale -%}
-            <span class="casa-product-card__price-compare">{{ product.price | money }}</span>
-            <span class="casa-product-card__savings">15% off</span>
-          {%- endif -%}
           {%- if product.compare_at_price > product.price and _show_compare_price -%}
             {%- comment -%}
               Was-price uses | money (NOT money_with_currency): the active
